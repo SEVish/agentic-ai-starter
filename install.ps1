@@ -11,7 +11,7 @@ function Die($msg) { Write-Host "ERROR: $msg" -ForegroundColor Red; exit 1 }
 
 if (-not (Get-Command git  -ErrorAction SilentlyContinue)) { Die "git is not installed. Install it from https://git-scm.com" }
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) { Die "Node.js is not installed. Install Node 20+ from https://nodejs.org" }
-if (-not (Get-Command npm  -ErrorAction SilentlyContinue)) { Die "npm is not installed (it ships with Node.js)." }
+if (-not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) { Die "npm is not installed (it ships with Node.js)." }
 $nodeMajor = [int](node -p "process.versions.node.split('.')[0]")
 if ($nodeMajor -lt 20) { Die "Node 20+ required, found $(node -v)." }
 
@@ -26,7 +26,8 @@ if (Test-Path (Join-Path $InstallDir ".git")) {
 }
 
 Set-Location $InstallDir
-npm ci --no-audit --no-fund; if ($LASTEXITCODE) { Die "npm ci failed" }
+# npm.cmd, not npm: plain "npm" resolves to npm.ps1, which execution policy often blocks.
+npm.cmd ci --no-audit --no-fund; if ($LASTEXITCODE) { Die "npm ci failed" }
 
 # Never overwrite an existing .env: it holds the team's key.
 $envFile = Join-Path $InstallDir ".env"
@@ -45,5 +46,5 @@ if (-not (Test-Path $envFile)) {
 
 Write-Host ""
 Write-Host "Installed. To run:"
-Write-Host "  cd `"$InstallDir`"; npm start"
+Write-Host "  cd `"$InstallDir`"; npm.cmd start   (or: npm start from Command Prompt)"
 Write-Host "Then open http://localhost:3000 (or the PORT set in .env)"
